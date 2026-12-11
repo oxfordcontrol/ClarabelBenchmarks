@@ -23,7 +23,7 @@ function logreg_fit(model::GenericModel{T}, n) where{T}
     v = T.(rand(rng, T, n) .< T(0.5))
     v .*= randn(rng, T, n) * sqrt(T(n))
 
-    # Generate b_i = 0 with probability 1/(1 + exp(-v_i^T A_i)), 1 otherwise
+    # Generate b_i = 1 with probability 1/(1 + exp(-v_i^T A_i)), 0 otherwise
     b = T.(rand(rng, T, m) .< (T(1) ./ (T(1) .+ exp.(-A * v))))
 
     # Pick lambda according to POGS paper
@@ -34,7 +34,7 @@ function logreg_fit(model::GenericModel{T}, n) where{T}
     @variable(model, t[1:m])
 
     for i in 1:m
-        u = -(A[i, :]' * θ) * b[i]
+        u = -(A[i, :]' * θ) * (2 * b[i] - 1)
         z = @variable(model, [1:2], lower_bound = 0.0)
         @constraint(model, sum(z) <= 1.0)
         @constraint(model, [u - t[i], 1, z[1]] in MOI.ExponentialCone())

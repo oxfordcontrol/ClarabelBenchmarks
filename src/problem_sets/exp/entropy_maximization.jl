@@ -11,12 +11,12 @@ t <- x log x
 
 So, an equivalent optimization problem is:
     maximize -∑ t_i
-    s.t.     t_i <= x_i log x_i, i = 1, ..., n
+    s.t.     t_i >= x_i log x_i, i = 1, ..., n
             sum(x) = 1
             Ax ≤ b
 
 Then, the first constraint can be rewritten as a conic constraint:
-    (t_i, x_i, 1) in Exponential Cone, i = 1, ..., n
+    (-t_i, x_i, 1) in Exponential Cone, i = 1, ..., n
 """
 
 function entropy_max_fit(model::GenericModel{T}, m, n) where {T}
@@ -34,7 +34,7 @@ function entropy_max_fit(model::GenericModel{T}, m, n) where {T}
     @variable(model, t[1:n])
 
     for i in 1:n
-        @constraint(model, [x[i], t[i], 1] in MOI.ExponentialCone())
+        @constraint(model, [-t[i], x[i], 1] in MOI.ExponentialCone())
     end
 
     # Simplex constraints
